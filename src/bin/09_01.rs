@@ -10,6 +10,15 @@ enum Side {
     Required,
 }
 
+const TRACES: [(u8, usize, [bool; 4]); 6] = [
+    (b'|', 2, [true, false, true, false]),
+    (b'-', 3, [false, true, false, true]),
+    (b'F', 5, [false, true, true, false]),
+    (b'7', 7, [false, false, true, true]),
+    (b'L', 11, [true, true, false, false]),
+    (b'J', 13, [true, false, false, true]),
+];
+
 fn repair_cell(map: &[Vec<Cell<u8>>], row: usize, col: usize) -> bool {
     let cell = &map[row][col];
     if cell.get() != b'.' {
@@ -54,17 +63,8 @@ fn repair_cell(map: &[Vec<Cell<u8>>], row: usize, col: usize) -> bool {
         },
     ];
 
-    let shapes = [
-        (b'|', [true, false, true, false]),
-        (b'-', [false, true, false, true]),
-        (b'F', [false, true, true, false]),
-        (b'7', [false, false, true, true]),
-        (b'L', [true, true, false, false]),
-        (b'J', [true, false, false, true]),
-    ];
-
     let mut candidate = None;
-    for (shape, openings) in shapes {
+    for (shape, _, openings) in TRACES {
         let fits = sides
             .iter()
             .zip(openings)
@@ -114,14 +114,8 @@ fn solve(input: &str) -> Option<usize> {
     for (row, line) in map.iter().enumerate() {
         for (col, cell) in line.iter().enumerate() {
             let base_time = match cell.get() {
-                b'|' => 2,
-                b'-' => 3,
-                b'F' => 5,
-                b'7' => 7,
-                b'L' => 11,
-                b'J' => 13,
                 b'#' | b'.' => 0,
-                _ => return None,
+                shape => TRACES.iter().find(|&&(symbol, _, _)| symbol == shape)?.1,
             };
             total += base_time * (1 + row + 1000 * col);
         }
